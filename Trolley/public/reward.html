@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Choose Your Reward</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f2f2f2;
+      min-height: 100vh;
+    }
+
+    /* Top Bar */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding: 20px 30px;
+      background: #f9f9f9;
+      border-bottom: 1px solid #e5e5e5;
+    }
+    .logo-placeholder {
+      width: 240px;
+      height: 80px;
+      background: #fff;
+      border: 1px solid #ddd;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      color: #999;
+      border-radius: 4px;
+    }
+    .reward-badge {
+      text-align: right;
+    }
+    .reward-badge .amount {
+      background: #fff;
+      border: 2px solid #333;
+      border-radius: 24px;
+      padding: 8px 24px;
+      font-size: 16px;
+      font-weight: 700;
+      color: #333;
+    }
+    .reward-badge .validity {
+      font-size: 13px;
+      color: #666;
+      margin-top: 6px;
+    }
+
+    /* Product Grid */
+    .products {
+      display: flex;
+      justify-content: center;
+      gap: 28px;
+      padding: 50px 30px;
+      flex-wrap: wrap;
+    }
+    .product-card {
+      background: #fff;
+      border-radius: 12px;
+      width: 240px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+      text-align: center;
+    }
+    .product-card:not(.disabled-card):hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+    }
+    .product-card.static-card {
+      cursor: default;
+      pointer-events: none;
+    }
+    .product-card .card-img {
+      height: 180px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .product-card .card-img img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+    /* Colored backgrounds matching screenshots */
+    .card-visa .card-img { background: #1a1f71; }
+    .card-mastercard .card-img { background: #f5f5f5; }
+    .card-pushtocard .card-img { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+
+    .product-card .card-label {
+      padding: 16px;
+      font-size: 15px;
+      font-weight: 500;
+      color: #333;
+      border-top: 1px solid #f0f0f0;
+    }
+
+    /* SVG icons inside cards */
+    .card-icon {
+      width: 80px;
+      height: 80px;
+    }
+
+    /* Modal Overlay */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 100;
+      justify-content: center;
+      align-items: center;
+    }
+    .modal-overlay.active { display: flex; }
+
+    .modal {
+      background: #fff;
+      border-radius: 16px;
+      max-width: 520px;
+      width: 90%;
+      padding: 0;
+      position: relative;
+      overflow: hidden;
+    }
+    .modal-close {
+      position: absolute;
+      top: 16px; right: 16px;
+      background: none;
+      border: none;
+      font-size: 28px;
+      cursor: pointer;
+      color: #666;
+      line-height: 1;
+    }
+    .modal-body {
+      padding: 36px;
+      display: flex;
+      gap: 24px;
+      align-items: flex-start;
+    }
+    .modal-icon {
+      width: 90px;
+      height: 90px;
+      border-radius: 12px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-icon img { width: 70px; height: 70px; }
+    .modal-info h3 {
+      font-size: 18px;
+      font-weight: 600;
+      color: #222;
+      margin-bottom: 4px;
+    }
+    .modal-info .validity-text {
+      font-size: 13px;
+      color: #4361ee;
+      margin-bottom: 10px;
+    }
+    .modal-info .price {
+      font-size: 24px;
+      font-weight: 800;
+      color: #222;
+      margin-bottom: 10px;
+    }
+    .modal-info .desc {
+      font-size: 14px;
+      color: #666;
+      line-height: 1.5;
+    }
+    .modal-divider {
+      height: 1px;
+      background: #eee;
+      margin: 0 36px;
+    }
+    .modal-footer {
+      padding: 24px 36px;
+      text-align: center;
+    }
+    .modal-footer .verify-text {
+      font-size: 14px;
+      color: #555;
+      margin-bottom: 16px;
+    }
+    .modal-footer .verify-text strong {
+      color: #222;
+    }
+    .send-otp-btn {
+      width: 100%;
+      background: #1a1a2e;
+      color: #fff;
+      font-size: 16px;
+      font-weight: 600;
+      padding: 16px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .send-otp-btn:hover { background: #2d2d44; }
+    .modal-links {
+      margin-top: 16px;
+      font-size: 13px;
+      color: #999;
+    }
+    .modal-links a {
+      color: #888;
+      text-decoration: none;
+      margin: 0 8px;
+    }
+
+    /* OTP Screen */
+    .otp-screen {
+      display: none;
+      padding: 36px;
+      text-align: center;
+    }
+    .otp-screen.active { display: block; }
+    .otp-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+    .back-btn {
+      background: none;
+      border: none;
+      font-size: 24px;
+      cursor: pointer;
+      color: #333;
+    }
+    .otp-header h3 {
+      font-size: 18px;
+      font-weight: 600;
+    }
+    .otp-subtitle {
+      font-size: 14px;
+      color: #4361ee;
+      margin-bottom: 28px;
+      text-align: left;
+      padding-left: 36px;
+    }
+    .otp-inputs {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .otp-inputs input {
+      width: 52px;
+      height: 56px;
+      border: 2px solid #ddd;
+      border-radius: 8px;
+      text-align: center;
+      font-size: 22px;
+      font-weight: 600;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .otp-inputs input:focus { border-color: #e74c6f; }
+    .resend-text {
+      font-size: 13px;
+      color: #4361ee;
+      margin-bottom: 24px;
+    }
+    .collect-btn {
+      width: 100%;
+      background: #8e8e93;
+      color: #fff;
+      font-size: 16px;
+      font-weight: 600;
+      padding: 16px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .collect-btn.active-btn {
+      background: #1a1a2e;
+    }
+    .collect-btn.active-btn:hover { background: #2d2d44; }
+    .cancel-note {
+      font-size: 12px;
+      color: #999;
+      margin-top: 12px;
+    }
+    .otp-links {
+      margin-top: 12px;
+      font-size: 13px;
+    }
+    .otp-links a {
+      color: #888;
+      text-decoration: none;
+      margin: 0 8px;
+    }
+
+    /* Widget screen (after OTP) */
+    .widget-screen {
+      display: none;
+      padding: 0;
+    }
+    .widget-screen.active { display: block; }
+    .widget-screen iframe {
+      width: 100%;
+      min-height: 600px;
+      border: none;
+    }
+    .widget-loading {
+      text-align: center;
+      padding: 40px;
+      color: #666;
+    }
+
+    /* Push to Card Form */
+    .card-form-screen {
+      display: none;
+      padding: 36px;
+    }
+    .card-form-screen.active { display: block; }
+    .card-form-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 6px;
+    }
+    .card-form-header h3 {
+      font-size: 18px;
+      font-weight: 600;
+      color: #222;
+    }
+    .card-form-subtitle {
+      font-size: 13px;
+      color: #888;
+      margin-bottom: 24px;
+    }
+    .card-form-amount {
+      text-align: center;
+      margin-bottom: 28px;
+      padding: 16px;
+      background: #f8f9ff;
+      border-radius: 10px;
+    }
+    .card-form-amount .label { font-size: 13px; color: #888; }
+    .card-form-amount .value { font-size: 28px; font-weight: 800; color: #222; }
+    .form-group {
+      margin-bottom: 18px;
+    }
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #555;
+      margin-bottom: 6px;
+    }
+    .form-group input {
+      width: 100%;
+      padding: 14px 16px;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.2s;
+      font-family: inherit;
+    }
+    .form-group input:focus { border-color: #4361ee; }
+    .form-group input::placeholder { color: #bbb; }
+    .form-row {
+      display: flex;
+      gap: 14px;
+    }
+    .form-row .form-group { flex: 1; }
+    .card-number-wrap {
+      position: relative;
+    }
+    .card-number-wrap .card-brand-icon {
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 36px;
+      height: 24px;
+    }
+    .push-btn {
+      width: 100%;
+      background: #4361ee;
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+      padding: 16px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.2s;
+      margin-top: 6px;
+    }
+    .push-btn:hover { background: #3651d4; }
+    .push-btn:disabled {
+      background: #a0b0f0;
+      cursor: not-allowed;
+    }
+    .secure-note {
+      text-align: center;
+      margin-top: 14px;
+      font-size: 12px;
+      color: #aaa;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    /* Processing Screen */
+    .processing-screen {
+      display: none;
+      padding: 60px 36px;
+      text-align: center;
+    }
+    .processing-screen.active { display: block; }
+    .spinner {
+      width: 56px;
+      height: 56px;
+      border: 4px solid #e0e0e0;
+      border-top: 4px solid #4361ee;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 24px;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    .processing-screen h3 {
+      font-size: 18px;
+      font-weight: 600;
+      color: #222;
+      margin-bottom: 8px;
+    }
+    .processing-screen p {
+      font-size: 14px;
+      color: #888;
+    }
+
+    /* Success Screen */
+    .success-screen {
+      display: none;
+      padding: 50px 36px;
+      text-align: center;
+    }
+    .success-screen.active { display: block; }
+    .success-icon {
+      width: 72px;
+      height: 72px;
+      background: #e8f5e9;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 20px;
+    }
+    .success-icon svg { width: 36px; height: 36px; }
+    .success-screen h3 {
+      font-size: 20px;
+      font-weight: 700;
+      color: #222;
+      margin-bottom: 10px;
+    }
+    .success-screen .success-amount {
+      font-size: 32px;
+      font-weight: 800;
+      color: #4361ee;
+      margin-bottom: 8px;
+    }
+    .success-screen .success-detail {
+      font-size: 14px;
+      color: #666;
+      margin-bottom: 6px;
+      line-height: 1.6;
+    }
+    .success-screen .card-ending {
+      display: inline-block;
+      background: #f0f0f0;
+      padding: 4px 12px;
+      border-radius: 6px;
+      font-family: monospace;
+      font-size: 14px;
+      font-weight: 600;
+      color: #333;
+    }
+    .success-screen .txn-id {
+      font-size: 12px;
+      color: #aaa;
+      margin-top: 16px;
+    }
+    .done-btn {
+      width: 100%;
+      background: #1a1a2e;
+      color: #fff;
+      font-size: 16px;
+      font-weight: 600;
+      padding: 16px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-top: 24px;
+      transition: background 0.2s;
+    }
+    .done-btn:hover { background: #2d2d44; }
+
+    /* Page-level success (replaces product cards) */
+    .page-success {
+      display: none;
+      max-width: 700px;
+      margin: 60px auto;
+      background: #fff;
+      border-radius: 16px;
+      padding: 50px 40px;
+      text-align: center;
+      box-shadow: 0 2px 16px rgba(0,0,0,0.06);
+    }
+    .page-success.active { display: block; }
+    .page-success .ps-icon {
+      width: 64px;
+      height: 64px;
+      background: #e8f5e9;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 20px;
+    }
+    .page-success .ps-icon svg { width: 32px; height: 32px; }
+    .page-success h2 {
+      font-size: 22px;
+      font-weight: 700;
+      color: #222;
+      margin-bottom: 8px;
+    }
+    .page-success .ps-subtitle {
+      font-size: 15px;
+      color: #666;
+      margin-bottom: 24px;
+    }
+    .page-success .ps-order {
+      font-size: 14px;
+      color: #888;
+      margin-bottom: 6px;
+    }
+    .page-success .ps-order strong {
+      color: #333;
+    }
+    .page-success .ps-note {
+      font-size: 13px;
+      color: #aaa;
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Bar -->
+  <div class="topbar">
+    <div class="logo-placeholder" style="border:none; background:transparent;">
+      <img src="https://cdn.prod.website-files.com/60080cdf80021f5e4cc61c9b/677ce00a58d6846a75d1764c_xoxoday.svg" alt="Xoxoday" height="40">
+    </div>
+    <div class="reward-badge">
+      <div class="amount">Your Reward: USD 10</div>
+      <div class="validity">Link Valid Till: 12-04-2027</div>
+    </div>
+  </div>
+
+  <!-- Product Cards -->
+  <div class="products" id="productCards">
+    <div class="product-card card-visa static-card">
+      <div class="card-img">
+        <svg class="card-icon" viewBox="0 0 100 60" fill="none">
+          <rect width="100" height="60" rx="8" fill="#1a1f71"/>
+          <text x="50" y="38" text-anchor="middle" fill="white" font-size="20" font-weight="bold" font-family="Arial">VISA</text>
+        </svg>
+      </div>
+      <div class="card-label">Visa Prepaid Card</div>
+    </div>
+
+    <div class="product-card card-mastercard static-card">
+      <div class="card-img">
+        <svg class="card-icon" viewBox="0 0 100 60" fill="none">
+          <circle cx="38" cy="30" r="22" fill="#eb001b"/>
+          <circle cx="62" cy="30" r="22" fill="#f79e1b"/>
+          <path d="M50 12.5a22 22 0 000 35 22 22 0 000-35z" fill="#ff5f00"/>
+        </svg>
+      </div>
+      <div class="card-label">Mastercard Prepaid Card</div>
+    </div>
+
+    <div class="product-card card-pushtocard" onclick="openModal('pushtocard')">
+      <div class="card-img">
+        <svg class="card-icon" viewBox="0 0 100 80" fill="none">
+          <rect x="10" y="15" width="80" height="50" rx="6" fill="white" fill-opacity="0.2" stroke="white" stroke-width="2"/>
+          <rect x="10" y="28" width="80" height="10" fill="white" fill-opacity="0.3"/>
+          <path d="M50 5 L50 20 M43 13 L50 5 L57 13" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          <text x="50" y="72" text-anchor="middle" fill="white" font-size="7" font-weight="bold" font-family="Arial">PUSH TO CARD</text>
+        </svg>
+      </div>
+      <div class="card-label">Push to Card</div>
+    </div>
+
+    <div class="product-card card-bankpaypal" onclick="openModal('bankpaypal')">
+      <div class="card-img" style="background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);">
+        <svg class="card-icon" viewBox="0 0 100 80" fill="none">
+          <rect x="15" y="12" width="70" height="44" rx="6" fill="white" fill-opacity="0.2" stroke="white" stroke-width="2"/>
+          <rect x="15" y="22" width="70" height="8" fill="white" fill-opacity="0.3"/>
+          <text x="50" y="48" text-anchor="middle" fill="white" font-size="8" font-weight="bold" font-family="Arial">$ BANK</text>
+          <text x="50" y="72" text-anchor="middle" fill="white" font-size="7" font-family="Arial">or PayPal</text>
+        </svg>
+      </div>
+      <div class="card-label">Push to Bank / PayPal</div>
+    </div>
+  </div>
+
+  <!-- Page-level Success (shown after payout) -->
+  <div class="page-success" id="pageSuccess">
+    <div class="ps-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#4caf50" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+    </div>
+    <h2>Funds transferred successfully!</h2>
+    <div class="ps-order">Transaction Reference ID: <strong id="pageOrderId">1783811</strong></div>
+    <div class="ps-note">USD 10.00 has been pushed to your card. You will receive a confirmation via email shortly.</div>
+  </div>
+
+  <!-- Product Modal -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+      <button class="modal-close" onclick="closeModal()">&times;</button>
+
+      <!-- Step 1: Product Info + Send OTP -->
+      <div id="step-info">
+        <div class="modal-body">
+          <div class="modal-icon" id="modalIconWrap">
+            <div id="modalIcon"></div>
+          </div>
+          <div class="modal-info">
+            <h3 id="modalTitle">Push to Card</h3>
+            <div class="validity-text">12 months validity</div>
+            <div class="price">USD 10</div>
+            <div class="desc" id="modalDesc">Proceed with OTP verification and enter your details in the next step to receive the payment.</div>
+          </div>
+        </div>
+        <div class="modal-divider"></div>
+        <div class="modal-footer">
+          <div class="verify-text">To collect your voucher, please verify your email address <strong>r***********r@xoxoday.com</strong> using OTP.</div>
+          <button class="send-otp-btn" onclick="showOTPScreen()">Send OTP</button>
+          <div class="modal-links">
+            <a href="#">Terms & conditions</a> | <a href="#">How to use</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 2: OTP Verification -->
+      <div class="otp-screen" id="step-otp">
+        <div class="otp-header">
+          <button class="back-btn" onclick="backToInfo()">&larr;</button>
+          <h3>Verify your email address</h3>
+        </div>
+        <div class="otp-subtitle">Enter the OTP we just sent to the email address r***********r@xoxoday.com</div>
+        <div class="otp-inputs" id="otpInputs">
+          <input type="text" maxlength="1" data-idx="0" autofocus>
+          <input type="text" maxlength="1" data-idx="1">
+          <input type="text" maxlength="1" data-idx="2">
+          <input type="text" maxlength="1" data-idx="3">
+          <input type="text" maxlength="1" data-idx="4">
+          <input type="text" maxlength="1" data-idx="5">
+        </div>
+        <div class="resend-text" id="resendText">Resend OTP in <span id="countdown">60</span> second(s)</div>
+        <button class="collect-btn" id="collectBtn" onclick="verifyOTP()">Receive Payment</button>
+        <div class="cancel-note">Cancellation is not applicable once this voucher is issued.</div>
+        <div class="otp-links">
+          <a href="#">Terms & conditions</a> | <a href="#">How to use</a>
+        </div>
+      </div>
+
+      <!-- Step 3: Trolley Widget (for Visa/MC) -->
+      <div class="widget-screen" id="step-widget">
+        <div class="widget-loading" id="widgetLoading">
+          <p>Loading payment widget...</p>
+        </div>
+        <iframe id="trolleyWidget" src="" allow="payment"></iframe>
+      </div>
+
+      <!-- Step 3a: Push to Card Form -->
+      <div class="card-form-screen" id="step-cardform">
+        <div class="card-form-header">
+          <button class="back-btn" onclick="backToOTP()">&larr;</button>
+          <h3>Push to Card</h3>
+        </div>
+        <div class="card-form-subtitle">Enter your debit or credit card details to receive your reward</div>
+
+        <div class="card-form-amount">
+          <div class="label">Amount to be pushed</div>
+          <div class="value">USD 10.00</div>
+        </div>
+
+        <div class="form-group">
+          <label>Cardholder Name</label>
+          <input type="text" id="cardName" placeholder="e.g. Rishabh Kumar" oninput="checkCardForm()">
+        </div>
+
+        <div class="form-group">
+          <label>Card Number</label>
+          <div class="card-number-wrap">
+            <input type="text" id="cardNumber" placeholder="1234  5678  9012  3456" maxlength="22" oninput="formatCardNumber(this); checkCardForm()">
+            <svg class="card-brand-icon" id="cardBrandIcon" viewBox="0 0 36 24" fill="none" style="display:none"></svg>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Expiry Date</label>
+            <input type="text" id="cardExpiry" placeholder="MM / YY" maxlength="7" oninput="formatExpiry(this); checkCardForm()">
+          </div>
+          <div class="form-group">
+            <label>CVV</label>
+            <input type="password" id="cardCvv" placeholder="***" maxlength="4" oninput="checkCardForm()">
+          </div>
+        </div>
+
+        <button class="push-btn" id="pushBtn" disabled onclick="processPushToCard()">Push USD 10.00 to Card</button>
+
+        <div class="secure-note">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#aaa" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+          Secured with 256-bit encryption
+        </div>
+      </div>
+
+      <!-- Step 3b: Processing -->
+      <div class="processing-screen" id="step-processing">
+        <div class="spinner"></div>
+        <h3>Processing your payout...</h3>
+        <p>Pushing USD 10.00 to your card. This may take a moment.</p>
+      </div>
+
+      <!-- Step 3c: Success -->
+      <div class="success-screen" id="step-success">
+        <div class="success-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#4caf50" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+        </div>
+        <h3>Payout Successful!</h3>
+        <div class="success-amount">USD 10.00</div>
+        <div class="success-detail">has been pushed to your card ending in</div>
+        <div class="card-ending" id="successCardEnding">**** 3456</div>
+        <div class="success-detail" style="margin-top:12px">The amount will reflect in your account within 1-2 business days.</div>
+        <div class="txn-id" id="txnId">Transaction ID: TXN-20260412-XOXO-7829</div>
+        <button class="done-btn" onclick="closeModal()">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let selectedProduct = null;
+    let countdownTimer = null;
+    let recipientData = null;
+
+    // Product configs
+    const products = {
+      visa: {
+        title: 'Visa Virtual Prepaid Card US',
+        icon: '<svg width="70" height="45" viewBox="0 0 100 60"><rect width="100" height="60" rx="8" fill="#1a1f71"/><text x="50" y="38" text-anchor="middle" fill="white" font-size="20" font-weight="bold" font-family="Arial">VISA</text></svg>',
+        bg: '#1a1f71'
+      },
+      mastercard: {
+        title: 'Mastercard Virtual Prepaid Card US',
+        icon: '<svg width="70" height="45" viewBox="0 0 100 60"><rect width="100" height="60" rx="8" fill="#f5f5f5"/><circle cx="38" cy="30" r="22" fill="#eb001b"/><circle cx="62" cy="30" r="22" fill="#f79e1b"/></svg>',
+        bg: '#f5f5f5'
+      },
+      pushtocard: {
+        title: 'Push to Card',
+        desc: 'Proceed with OTP verification and enter your card details in the next step to receive the payment.',
+        icon: '<svg width="70" height="55" viewBox="0 0 100 80"><rect width="100" height="80" rx="8" fill="#667eea"/><rect x="10" y="15" width="80" height="50" rx="6" fill="white" fill-opacity="0.2" stroke="white" stroke-width="2"/><rect x="10" y="28" width="80" height="10" fill="white" fill-opacity="0.3"/><path d="M50 5 L50 20 M43 13 L50 5 L57 13" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+        bg: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)'
+      },
+      bankpaypal: {
+        title: 'Push to Bank / PayPal',
+        desc: 'Proceed with OTP verification and add your bank account or PayPal in the next step to receive the payment.',
+        icon: '<svg width="70" height="55" viewBox="0 0 100 80"><rect width="100" height="80" rx="8" fill="#11998e"/><rect x="15" y="12" width="70" height="44" rx="6" fill="white" fill-opacity="0.2" stroke="white" stroke-width="2"/><rect x="15" y="22" width="70" height="8" fill="white" fill-opacity="0.3"/><text x="50" y="48" text-anchor="middle" fill="white" font-size="8" font-weight="bold" font-family="Arial">$ BANK</text></svg>',
+        bg: 'linear-gradient(135deg, #11998e 0%, #38ef7d 100%)'
+      }
+    };
+
+    function openModal(type) {
+      selectedProduct = type;
+      const p = products[type];
+      document.getElementById('modalTitle').textContent = p.title;
+      document.getElementById('modalDesc').textContent = p.desc;
+      document.getElementById('modalIcon').innerHTML = p.icon;
+      const wrap = document.getElementById('modalIconWrap');
+      wrap.style.background = p.bg;
+      wrap.style.borderRadius = '12px';
+
+      // Reset all steps
+      document.getElementById('step-info').style.display = 'block';
+      document.getElementById('step-otp').classList.remove('active');
+      document.getElementById('step-widget').classList.remove('active');
+      document.getElementById('step-cardform').classList.remove('active');
+      document.getElementById('step-processing').classList.remove('active');
+      document.getElementById('step-success').classList.remove('active');
+      document.getElementById('modalOverlay').classList.add('active');
+    }
+
+    function closeModal() {
+      document.getElementById('modalOverlay').classList.remove('active');
+      if (countdownTimer) clearInterval(countdownTimer);
+    }
+
+    function showOTPScreen() {
+      document.getElementById('step-info').style.display = 'none';
+      document.getElementById('step-otp').classList.add('active');
+      startCountdown();
+      // Focus first OTP input
+      document.querySelector('#otpInputs input').focus();
+    }
+
+    function backToInfo() {
+      document.getElementById('step-otp').classList.remove('active');
+      document.getElementById('step-info').style.display = 'block';
+      if (countdownTimer) clearInterval(countdownTimer);
+    }
+
+    function startCountdown() {
+      let seconds = 60;
+      document.getElementById('countdown').textContent = seconds;
+      if (countdownTimer) clearInterval(countdownTimer);
+      countdownTimer = setInterval(() => {
+        seconds--;
+        document.getElementById('countdown').textContent = seconds;
+        if (seconds <= 0) {
+          clearInterval(countdownTimer);
+          document.getElementById('resendText').innerHTML = '<a href="#" onclick="startCountdown(); return false;" style="color:#4361ee">Resend OTP</a>';
+        }
+      }, 1000);
+    }
+
+    // OTP input auto-advance
+    document.querySelectorAll('#otpInputs input').forEach((inp, i, arr) => {
+      inp.addEventListener('input', (e) => {
+        if (e.target.value && i < arr.length - 1) arr[i + 1].focus();
+        checkOTPFilled();
+      });
+      inp.addEventListener('keydown', (e) => {
+        if (e.key === 'Backspace' && !e.target.value && i > 0) arr[i - 1].focus();
+      });
+    });
+
+    function checkOTPFilled() {
+      const inputs = document.querySelectorAll('#otpInputs input');
+      const filled = Array.from(inputs).every(i => i.value.length === 1);
+      const btn = document.getElementById('collectBtn');
+      if (filled) {
+        btn.classList.add('active-btn');
+      } else {
+        btn.classList.remove('active-btn');
+      }
+    }
+
+    async function verifyOTP() {
+      const inputs = document.querySelectorAll('#otpInputs input');
+      const otp = Array.from(inputs).map(i => i.value).join('');
+      if (otp.length < 6) {
+        alert('Please enter the full 6-digit OTP');
+        return;
+      }
+
+      // For demo: any 6-digit OTP works
+      if (selectedProduct === 'pushtocard') {
+        showCardForm();
+      } else if (selectedProduct === 'bankpaypal') {
+        await loadTrolleyWidget();
+      }
+    }
+
+    // --- Push to Card Flow ---
+
+    function showCardForm() {
+      document.getElementById('step-otp').classList.remove('active');
+      document.getElementById('step-cardform').classList.add('active');
+      document.getElementById('cardName').focus();
+    }
+
+    function backToOTP() {
+      document.getElementById('step-cardform').classList.remove('active');
+      document.getElementById('step-otp').classList.add('active');
+    }
+
+    function formatCardNumber(input) {
+      let v = input.value.replace(/\D/g, '').substring(0, 16);
+      let formatted = v.replace(/(.{4})/g, '$1  ').trim();
+      input.value = formatted;
+      // Detect card brand
+      const icon = document.getElementById('cardBrandIcon');
+      if (v.startsWith('4')) {
+        icon.style.display = 'block';
+        icon.innerHTML = '<rect width="36" height="24" rx="4" fill="#1a1f71"/><text x="18" y="16" text-anchor="middle" fill="white" font-size="9" font-weight="bold" font-family="Arial">VISA</text>';
+      } else if (v.startsWith('5') || v.startsWith('2')) {
+        icon.style.display = 'block';
+        icon.innerHTML = '<rect width="36" height="24" rx="4" fill="#f5f5f5"/><circle cx="14" cy="12" r="8" fill="#eb001b"/><circle cx="22" cy="12" r="8" fill="#f79e1b"/>';
+      } else if (v.length > 0) {
+        icon.style.display = 'block';
+        icon.innerHTML = '<rect width="36" height="24" rx="4" fill="#e0e0e0"/><text x="18" y="16" text-anchor="middle" fill="#888" font-size="7" font-family="Arial">CARD</text>';
+      } else {
+        icon.style.display = 'none';
+      }
+    }
+
+    function formatExpiry(input) {
+      let v = input.value.replace(/\D/g, '').substring(0, 4);
+      if (v.length >= 2) {
+        v = v.substring(0, 2) + ' / ' + v.substring(2);
+      }
+      input.value = v;
+    }
+
+    function checkCardForm() {
+      const name = document.getElementById('cardName').value.trim();
+      const num = document.getElementById('cardNumber').value.replace(/\D/g, '');
+      const exp = document.getElementById('cardExpiry').value.replace(/\D/g, '');
+      const cvv = document.getElementById('cardCvv').value.trim();
+      const btn = document.getElementById('pushBtn');
+      btn.disabled = !(name.length >= 2 && num.length >= 15 && exp.length === 4 && cvv.length >= 3);
+    }
+
+    function processPushToCard() {
+      const cardNum = document.getElementById('cardNumber').value.replace(/\D/g, '');
+      const last4 = cardNum.slice(-4);
+      const orderId = Math.floor(1000000 + Math.random() * 9000000);
+
+      // Show processing
+      document.getElementById('step-cardform').classList.remove('active');
+      document.getElementById('step-processing').classList.add('active');
+
+      // Simulate processing delay, then close modal and show page success
+      setTimeout(() => {
+        // Close modal
+        document.getElementById('modalOverlay').classList.remove('active');
+        document.getElementById('step-processing').classList.remove('active');
+
+        // Hide product cards, show page-level success
+        document.getElementById('productCards').style.display = 'none';
+        document.getElementById('pageOrderId').textContent = orderId;
+        document.getElementById('pageSuccess').classList.add('active');
+      }, 2500);
+    }
+
+    // --- Trolley Widget Flow (for Visa/MC) ---
+
+    async function loadTrolleyWidget() {
+      document.getElementById('step-otp').classList.remove('active');
+      document.getElementById('step-widget').classList.add('active');
+      document.getElementById('widgetLoading').style.display = 'block';
+      document.getElementById('trolleyWidget').style.display = 'none';
+
+      try {
+        const createRes = await fetch('/api/create-recipient', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: 'rishabh.kumar@xoxoday.com',
+            firstName: 'Rishabh',
+            lastName: 'Kumar'
+          })
+        });
+        const createData = await createRes.json();
+        const refId = createData.ok ? createData.referenceId : null;
+
+        const widgetRes = await fetch('/api/widget-url', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: 'rishabh.kumar@xoxoday.com',
+            refId: refId
+          })
+        });
+        const widgetData = await widgetRes.json();
+
+        if (widgetData.ok) {
+          const iframe = document.getElementById('trolleyWidget');
+          iframe.src = widgetData.widgetUrl;
+          iframe.style.display = 'block';
+          document.getElementById('widgetLoading').style.display = 'none';
+
+          window.addEventListener('message', function(e) {
+            if (!e.data || !e.data.event) return;
+            if (e.data.event === 'document.height' && e.data.document) {
+              iframe.style.height = e.data.document.height;
+            }
+            if (e.data.event === 'module.successful') {
+              // Auto-close modal and show page success
+              const orderId = Math.floor(1000000 + Math.random() * 9000000);
+              document.getElementById('modalOverlay').classList.remove('active');
+              document.getElementById('step-widget').classList.remove('active');
+              document.getElementById('productCards').style.display = 'none';
+              document.getElementById('pageOrderId').textContent = orderId;
+              document.getElementById('pageSuccess').classList.add('active');
+            }
+          });
+        } else {
+          document.getElementById('widgetLoading').innerHTML = '<p style="color:red;">Failed to load widget. ' + JSON.stringify(widgetData.error) + '</p>';
+        }
+      } catch (err) {
+        document.getElementById('widgetLoading').innerHTML = '<p style="color:red;">Error: ' + err.message + '</p>';
+      }
+    }
+  </script>
+</body>
+</html>

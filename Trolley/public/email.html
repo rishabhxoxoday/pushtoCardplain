@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>You've received a reward!</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #e8e8e8;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .email-container {
+      background: #f5f5f5;
+      border-radius: 12px;
+      max-width: 600px;
+      width: 100%;
+      overflow: hidden;
+      box-shadow: 0 2px 20px rgba(0,0,0,0.1);
+    }
+    .email-header {
+      background: #f0f0f0;
+      padding: 40px 30px 30px;
+      text-align: center;
+    }
+    .email-header h1 {
+      font-size: 32px;
+      font-weight: 700;
+      color: #333;
+      margin-bottom: 12px;
+    }
+    .email-header h1 span {
+      color: #5b8c7e;
+    }
+    .email-header p {
+      font-size: 16px;
+      color: #555;
+    }
+    .email-header p strong {
+      color: #333;
+    }
+    .reward-card {
+      background: #fff;
+      border-radius: 16px;
+      margin: 30px auto;
+      max-width: 380px;
+      padding: 40px 30px;
+      text-align: center;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    }
+    .reward-card .label {
+      font-size: 14px;
+      color: #888;
+      margin-bottom: 8px;
+    }
+    .reward-card .amount {
+      font-size: 42px;
+      font-weight: 800;
+      color: #222;
+      margin-bottom: 24px;
+    }
+    .redeem-btn {
+      display: inline-block;
+      background: #4361ee;
+      color: #fff;
+      font-size: 18px;
+      font-weight: 600;
+      padding: 16px 60px;
+      border-radius: 8px;
+      text-decoration: none;
+      transition: background 0.2s;
+      cursor: pointer;
+      border: none;
+    }
+    .redeem-btn:hover { background: #3651d4; }
+    .expiry {
+      margin-top: 16px;
+      font-size: 13px;
+      color: #999;
+    }
+    .email-footer {
+      text-align: center;
+      padding: 24px;
+      border-top: 1px solid #e0e0e0;
+      margin-top: 10px;
+    }
+    .email-footer .help {
+      font-size: 13px;
+      color: #888;
+      margin-bottom: 16px;
+    }
+    .email-footer .help a {
+      color: #4361ee;
+      text-decoration: none;
+    }
+    .email-footer .links {
+      font-size: 13px;
+      color: #aaa;
+    }
+    .email-footer .links a {
+      color: #888;
+      text-decoration: none;
+      margin: 0 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="email-container">
+    <div class="email-header">
+      <h1><span>Congratulations</span>!</h1>
+      <p>Hi <strong>Rishabh Kumar</strong>,</p>
+      <p><span style="color:#5b8c7e">Congratulations</span>! You have received a reward.</p>
+    </div>
+
+    <div class="reward-card">
+      <div class="label">Reward Link worth</div>
+      <div class="amount">USD 10</div>
+      <a href="/reward" class="redeem-btn">Redeem now</a>
+      <div class="expiry">Expires on 12 April 2027</div>
+    </div>
+
+    <div class="email-footer">
+      <div class="help">Need help? <a href="#">Chat with us</a> for instant support!</div>
+      <div class="links">
+        <a href="#">How to use</a>
+        <a href="#">Terms & Conditions</a>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
