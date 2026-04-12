@@ -964,11 +964,15 @@
       document.getElementById('trolleyWidget').style.display = 'none';
 
       try {
+        // Generate unique email each time so widget always starts fresh (no cached data)
+        const uniqueId = Date.now() + Math.random().toString(36).slice(2, 8);
+        const freshEmail = 'demo_' + uniqueId + '@xoxoday.com';
+
         const createRes = await fetch('/api/create-recipient', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            email: 'rishabh.kumar@xoxoday.com',
+            email: freshEmail,
             firstName: 'Rishabh',
             lastName: 'Kumar'
           })
@@ -980,7 +984,7 @@
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            email: 'rishabh.kumar@xoxoday.com',
+            email: freshEmail,
             refId: refId
           })
         });
