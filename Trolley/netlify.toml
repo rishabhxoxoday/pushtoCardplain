@@ -1,0 +1,23 @@
+[build]
+  publish = "public"
+  functions = "netlify/functions"
+
+[[redirects]]
+  from = "/api/create-recipient"
+  to = "/.netlify/functions/create-recipient"
+  status = 200
+
+[[redirects]]
+  from = "/api/widget-url"
+  to = "/.netlify/functions/widget-url"
+  status = 200
+
+[[redirects]]
+  from = "/reward"
+  to = "/reward.html"
+  status = 200
+
+[[redirects]]
+  from = "/"
+  to = "/email.html"
+  status = 200
