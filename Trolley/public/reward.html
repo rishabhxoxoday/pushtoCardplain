@@ -998,13 +998,15 @@
               iframe.style.height = e.data.document.height;
             }
             if (e.data.event === 'module.successful') {
-              // Auto-close modal and show page success
-              const orderId = Math.floor(1000000 + Math.random() * 9000000);
-              document.getElementById('modalOverlay').classList.remove('active');
-              document.getElementById('step-widget').classList.remove('active');
-              document.getElementById('productCards').style.display = 'none';
-              document.getElementById('pageOrderId').textContent = orderId;
-              document.getElementById('pageSuccess').classList.add('active');
+              // Show widget's own success screen for 2 seconds, then close and show page success
+              setTimeout(() => {
+                const orderId = Math.floor(1000000 + Math.random() * 9000000);
+                document.getElementById('modalOverlay').classList.remove('active');
+                document.getElementById('step-widget').classList.remove('active');
+                document.getElementById('productCards').style.display = 'none';
+                document.getElementById('pageOrderId').textContent = orderId;
+                document.getElementById('pageSuccess').classList.add('active');
+              }, 2000);
             }
           });
         } else {
@@ -1014,6 +1016,7 @@
         document.getElementById('widgetLoading').innerHTML = '<p style="color:red;">Error: ' + err.message + '</p>';
       }
     }
+
   </script>
 </body>
 </html>
