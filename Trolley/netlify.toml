@@ -1,4 +1,5 @@
 [build]
+  base = "Trolley"
   publish = "public"
   functions = "netlify/functions"
 
