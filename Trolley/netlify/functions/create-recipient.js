@@ -51,16 +51,29 @@ exports.handler = async (event) => {
   }
 
   try {
-    const { email, firstName, lastName } = JSON.parse(event.body);
+    const { email, firstName, lastName, dob, street, city, region, postalCode, country, governmentId } = JSON.parse(event.body);
     const refId = "xoxo_" + crypto.randomBytes(8).toString("hex");
 
-    const result = await trolleyRequest("POST", "/v1/recipients", {
+    const recipientBody = {
       type: "individual",
       firstName: firstName || "Rishabh",
       lastName: lastName || "Kumar",
       email: email,
       referenceId: refId,
-    });
+    };
+
+    if (dob) recipientBody.dob = dob;
+    if (governmentId) recipientBody.governmentId = governmentId;
+    if (street || city || region || postalCode || country) {
+      recipientBody.address = {};
+      if (street) recipientBody.address.street1 = street;
+      if (city) recipientBody.address.city = city;
+      if (region) recipientBody.address.region = region;
+      if (postalCode) recipientBody.address.postalCode = postalCode;
+      if (country) recipientBody.address.country = country;
+    }
+
+    const result = await trolleyRequest("POST", "/v1/recipients", recipientBody);
 
     if (result.status >= 200 && result.status < 300) {
       return {
@@ -70,6 +83,7 @@ exports.handler = async (event) => {
           recipientId: result.data.recipient?.id,
           referenceId: refId,
           email: email,
+          complianceStatus: result.data.recipient?.compliance?.status || result.data.recipient?.complianceStatus || "pending",
         }),
       };
     } else {
