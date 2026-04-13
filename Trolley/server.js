@@ -59,6 +59,7 @@ app.post("/api/create-recipient", async (req, res) => {
     const { email, firstName, lastName, dob, street, city, region, postalCode, country, governmentId } = req.body;
     const refId = "xoxo_" + crypto.randomBytes(8).toString("hex");
 
+    // Start with basic fields that always work
     const recipientBody = {
       type: "individual",
       firstName: firstName || "Rishabh",
@@ -67,7 +68,7 @@ app.post("/api/create-recipient", async (req, res) => {
       referenceId: refId,
     };
 
-    // Add KYC fields if provided
+    // Try creating with KYC fields first, fall back to basic if it fails
     if (dob) recipientBody.dob = dob;
     if (governmentId) recipientBody.governmentId = governmentId;
     if (street || city || region || postalCode || country) {
@@ -79,7 +80,19 @@ app.post("/api/create-recipient", async (req, res) => {
       if (country) recipientBody.address.country = country;
     }
 
-    const result = await trolleyRequest("POST", "/v1/recipients", recipientBody);
+    let result = await trolleyRequest("POST", "/v1/recipients", recipientBody);
+
+    // If KYC fields caused rejection, retry with just basic fields
+    if (result.status >= 400) {
+      console.log("Recipient creation with KYC failed, retrying with basic fields:", JSON.stringify(result.data));
+      result = await trolleyRequest("POST", "/v1/recipients", {
+        type: "individual",
+        firstName: firstName || "Rishabh",
+        lastName: lastName || "Kumar",
+        email: email,
+        referenceId: refId,
+      });
+    }
 
     if (result.status >= 200 && result.status < 300) {
       res.json({

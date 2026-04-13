@@ -73,7 +73,18 @@ exports.handler = async (event) => {
       if (country) recipientBody.address.country = country;
     }
 
-    const result = await trolleyRequest("POST", "/v1/recipients", recipientBody);
+    let result = await trolleyRequest("POST", "/v1/recipients", recipientBody);
+
+    // If KYC fields caused rejection, retry with just basic fields
+    if (result.status >= 400) {
+      result = await trolleyRequest("POST", "/v1/recipients", {
+        type: "individual",
+        firstName: firstName || "Rishabh",
+        lastName: lastName || "Kumar",
+        email: email,
+        referenceId: refId,
+      });
+    }
 
     if (result.status >= 200 && result.status < 300) {
       return {
