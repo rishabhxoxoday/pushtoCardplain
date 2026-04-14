@@ -708,10 +708,10 @@
           <rect x="10" y="15" width="80" height="50" rx="6" fill="white" fill-opacity="0.2" stroke="white" stroke-width="2"/>
           <rect x="10" y="28" width="80" height="10" fill="white" fill-opacity="0.3"/>
           <path d="M50 5 L50 20 M43 13 L50 5 L57 13" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-          <text x="50" y="72" text-anchor="middle" fill="white" font-size="7" font-weight="bold" font-family="Arial">PUSH TO CARD</text>
+          <text x="50" y="72" text-anchor="middle" fill="white" font-size="7" font-weight="bold" font-family="Arial">PUSH TO DEBIT</text>
         </svg>
       </div>
-      <div class="card-label">Push to Card</div>
+      <div class="card-label">Push to Debit</div>
     </div>
 
     <div class="product-card card-bankpaypal" onclick="openModal('bankpaypal')">
@@ -723,7 +723,7 @@
           <text x="50" y="72" text-anchor="middle" fill="white" font-size="7" font-family="Arial">or PayPal</text>
         </svg>
       </div>
-      <div class="card-label">Push to Bank / PayPal</div>
+      <div class="card-label">Bank Transfer and PayPal</div>
     </div>
   </div>
 
@@ -792,34 +792,34 @@
         <div class="kyc-section-title">Address</div>
         <div class="form-group">
           <label>Street Address</label>
-          <input type="text" id="kycStreet" placeholder="e.g. 123 Main Street, Apt 4B" oninput="checkKYCForm()">
+          <input type="text" id="kycStreet" placeholder="e.g. 350 Fifth Avenue, Suite 3300" oninput="checkKYCForm()">
         </div>
         <div class="form-row">
           <div class="form-group">
             <label>City</label>
-            <input type="text" id="kycCity" placeholder="e.g. Bangalore" oninput="checkKYCForm()">
+            <input type="text" id="kycCity" placeholder="e.g. New York" oninput="checkKYCForm()">
           </div>
           <div class="form-group">
             <label>State / Region</label>
-            <input type="text" id="kycState" placeholder="e.g. Karnataka" oninput="checkKYCForm()">
+            <input type="text" id="kycState" placeholder="e.g. New York" oninput="checkKYCForm()">
           </div>
         </div>
         <div class="form-row">
           <div class="form-group">
             <label>Postal Code</label>
-            <input type="text" id="kycPostal" placeholder="e.g. 560068" oninput="checkKYCForm()">
+            <input type="text" id="kycPostal" placeholder="e.g. 10118" oninput="checkKYCForm()">
           </div>
           <div class="form-group">
             <label>Country</label>
             <select id="kycCountry" onchange="checkKYCForm()">
               <option value="">Select country</option>
-              <option value="IN">India</option>
               <option value="US">United States</option>
               <option value="GB">United Kingdom</option>
               <option value="CA">Canada</option>
               <option value="AU">Australia</option>
               <option value="DE">Germany</option>
               <option value="FR">France</option>
+              <option value="IN">India</option>
               <option value="SG">Singapore</option>
               <option value="AE">UAE</option>
               <option value="JP">Japan</option>
@@ -833,15 +833,15 @@
             <label>ID Type</label>
             <select id="kycIdType" onchange="checkKYCForm()">
               <option value="">Select ID type</option>
-              <option value="passport">Passport</option>
+              <option value="ssn">Social Security Number (SSN)</option>
               <option value="drivers_license">Driver's License</option>
-              <option value="national_id">National ID (Aadhaar, SSN, etc.)</option>
-              <option value="tax_id">Tax ID (PAN, TIN, etc.)</option>
+              <option value="passport">Passport</option>
+              <option value="tax_id">Tax ID (EIN / ITIN)</option>
             </select>
           </div>
           <div class="form-group">
             <label>ID Number</label>
-            <input type="text" id="kycIdNumber" placeholder="e.g. ABCDE1234F" oninput="checkKYCForm()">
+            <input type="text" id="kycIdNumber" placeholder="e.g. XXX-XX-XXXX" oninput="checkKYCForm()">
           </div>
         </div>
 
@@ -894,9 +894,9 @@
       <div class="card-form-screen" id="step-cardform">
         <div class="card-form-header">
           <button class="back-btn" onclick="backToOTP()">&larr;</button>
-          <h3>Push to Card</h3>
+          <h3>Push to Debit</h3>
         </div>
-        <div class="card-form-subtitle">Enter your debit or credit card details to receive your reward</div>
+        <div class="card-form-subtitle">Enter your debit card details to receive your reward</div>
 
         <div class="card-form-amount">
           <div class="label">Amount to be pushed</div>
@@ -977,13 +977,13 @@
         bg: '#f5f5f5'
       },
       pushtocard: {
-        title: 'Push to Card',
+        title: 'Push to Debit',
         desc: 'Proceed with OTP verification and enter your card details in the next step to receive the payment.',
         icon: '<svg width="70" height="55" viewBox="0 0 100 80"><rect width="100" height="80" rx="8" fill="#667eea"/><rect x="10" y="15" width="80" height="50" rx="6" fill="white" fill-opacity="0.2" stroke="white" stroke-width="2"/><rect x="10" y="28" width="80" height="10" fill="white" fill-opacity="0.3"/><path d="M50 5 L50 20 M43 13 L50 5 L57 13" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
         bg: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)'
       },
       bankpaypal: {
-        title: 'Push to Bank / PayPal',
+        title: 'Bank Transfer and PayPal',
         desc: 'Proceed with OTP verification and add your bank account or PayPal in the next step to receive the payment.',
         icon: '<svg width="70" height="55" viewBox="0 0 100 80"><rect width="100" height="80" rx="8" fill="#11998e"/><rect x="15" y="12" width="70" height="44" rx="6" fill="white" fill-opacity="0.2" stroke="white" stroke-width="2"/><rect x="15" y="22" width="70" height="8" fill="white" fill-opacity="0.3"/><text x="50" y="48" text-anchor="middle" fill="white" font-size="8" font-weight="bold" font-family="Arial">$ BANK</text></svg>',
         bg: 'linear-gradient(135deg, #11998e 0%, #38ef7d 100%)'
