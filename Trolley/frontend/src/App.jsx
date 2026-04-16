@@ -873,18 +873,7 @@ export default function App() {
           <div className="py-4 px-4 border-t border-gray-100 text-sm font-medium text-gray-800">Transfer to Venmo</div>
         </button>
 
-        {/* 4. Push to Card (W-9) */}
-        <button onClick={() => openModal("w9pushtocard")} className="bg-white rounded-xl w-60 shadow-sm hover:shadow-lg hover:-translate-y-1 transition-all duration-200 text-center overflow-hidden cursor-pointer border-0 p-0 relative">
-          {/* Compliant badge */}
-          <div className="absolute top-3 right-3 z-10 flex items-center gap-1 bg-green-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full shadow">
-            <Shield className="w-3 h-3" /> Compliant
-          </div>
-          <div className="h-44 overflow-hidden"><W9CardLogo className="w-full h-full" /></div>
-          <div className="py-4 px-4 border-t border-gray-100">
-            <div className="text-sm font-medium text-gray-800">Push to Card</div>
-            <div className="text-xs text-gray-500">Tax compliant instant payout</div>
-          </div>
-        </button>
+        {/* 4. Push to Card (W-9) — hidden for now */}
       </div>
 
       {/* ─── PayPal / Venmo Modal ─────────────────────────────── */}
